@@ -1,0 +1,74 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage[T2A]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ukrainian]{babel}
+\usepackage{lmodern}
+\usepackage{amssymb}
+\usetikzlibrary{positioning,arrows.meta,calc,fit}
+
+\newcommand{\same}{\mathfrak{same}}
+\newcommand{\step}{\mathfrak{step}}
+
+\begin{document}
+\begin{tikzpicture}[
+    >={Stealth[length=2mm]},
+    cell/.style={draw, thick, minimum width=25mm, minimum height=13mm},
+    empty/.style={cell, fill=gray!12, draw=gray!60},
+    full/.style={cell, fill=green!12},
+    ty/.style={font=\ttfamily\scriptsize, text=gray!70!black},
+    hdr/.style={font=\ttfamily},
+    term/.style={font=\scriptsize, align=center},
+  ]
+  \def\d{3.0}\def\e{1.5}
+
+  % headers
+  \node[hdr] at (-1.5, 0.95) {x};
+  \node[hdr] at (-1.15, 1.35) {y};
+  \foreach \j in {0,...,3} \node[hdr] at (\j*\d, 1.35) {\j};
+  \node[hdr] at (4*\d-1.1, 1.35) {\dots};
+  \foreach \i in {0,...,3} \node[hdr] at (-1.5, -\i*\e) {\i};
+  \node[hdr] at (-1.5, -4*\e) {\vdots};
+
+  % cells
+  \foreach \i in {0,...,3} {
+    \foreach \j in {0,...,3} {
+      \pgfmathtruncatemacro{\k}{\j-\i}
+      \ifnum\k<0
+        \node[empty] (c\i\j) at (\j*\d, -\i*\e) {};
+      \else
+        \node[full] (c\i\j) at (\j*\d, -\i*\e) {};
+        \ifcase\k
+          \node[term] at ($(c\i\j.center)+(0,-0.15)$) {$\same$};
+        \or
+          \node[term] at ($(c\i\j.center)+(0,-0.15)$) {$\step\ \same$};
+        \or
+          \node[term] at ($(c\i\j.center)+(0,-0.15)$) {$\step\,(\step\ \same)$};
+        \or
+          \node[term] at ($(c\i\j.center)+(0,-0.2)$)
+            {$\step\,(\step$\\$(\step\ \same))$};
+        \fi
+      \fi
+      \node[ty] at ($(c\i\j.north)+(0,-0.22)$) {\i{} $\le$ \j};
+    }
+    \node at (4*\d-1.1, -\i*\e) {\dots};
+  }
+  \foreach \j in {0,...,3} \node at (\j*\d, -4*\e) {$\vdots$};
+  \node at (4*\d-1.1, -4*\e) {$\ddots$};
+
+  % row x = 1: step moves right
+  \node[draw=blue!70, very thick, rounded corners=4pt, inner sep=3pt,
+        fit=(c10) (c13)] (row) {};
+  \foreach \a/\b in {11/12, 12/13}
+    \draw[->, thick, blue!70!black] ($(c\a.east)+(0,-0.15)$) -- ($(c\b.west)+(0,-0.15)$);
+  \node[blue!70!black, font=\small, anchor=west, align=left]
+    at ($(row.east)+(1.1,0)$) {$\step$ зсуває\\праву частину\\на одиницю};
+
+  % legend
+  \node[full, minimum width=6mm, minimum height=5mm] (lf) at (0, -4.75*\e) {};
+  \node[anchor=west, font=\small] at ($(lf.east)+(0.15,0)$)
+    {є значення: $x \le y$ істинне, і тоді ж $x \le^{b} y = \mathfrak{true}$};
+  \node[empty, minimum width=6mm, minimum height=5mm] (le) at (0, -5.2*\e) {};
+  \node[anchor=west, font=\small] at ($(le.east)+(0.15,0)$)
+    {порожній тип: $\step$ праву частину тільки збільшує};
+\end{tikzpicture}
+\end{document}

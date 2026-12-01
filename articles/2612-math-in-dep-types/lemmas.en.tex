@@ -1,0 +1,45 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amssymb}
+\usetikzlibrary{positioning,arrows.meta,calc}
+
+\newcommand{\fz}{\mathfrak{zero}}
+\newcommand{\fs}{\mathfrak{suc}}
+\newcommand{\fn}[1]{$\mathfrak{#1}$}
+
+\begin{document}
+\begin{tikzpicture}[
+    >={Stealth[length=2.2mm]},
+    lem/.style={draw, thick, rounded corners=3pt, align=center, inner sep=5pt,
+                fill=blue!6, minimum width=30mm},
+    warm/.style={lem, fill=gray!8, draw=gray!60, text=gray!60!black},
+    top/.style={lem, fill=green!15},
+    lbl/.style={font=\small, text=blue!60!black, fill=white, inner sep=1.5pt},
+    note/.style={font=\scriptsize, text=gray!50!black, align=center},
+    loop/.style={->, thick, gray!70!black, looseness=5},
+  ]
+
+  \node[warm] (az) at (-2.6, 0)
+    {\fn{add}-\fn{zero}\\[2pt]{\small $m + \fz = m$}};
+  \node[lem]  (za) at ( 1.6, 0)
+    {\fn{zero}-\fn{add}\\[2pt]{\small $\fz + n = n$}};
+  \node[lem]  (sa) at ( 5.8, 0)
+    {\fn{suc}-\fn{add}\\[2pt]{\small $\fs\, m + n = \fs\,(m + n)$}};
+  \node[top]  (ac) at ( 3.7, 2.8)
+    {\fn{add}-\fn{comm}\\[2pt]{\small $m + n = n + m$}};
+
+  \draw[->, thick] (za.north) -- node[lbl] {base} (ac.south west);
+  \draw[->, thick] (sa.north) -- node[lbl] {step} (ac.south east);
+
+  \draw[loop] (ac.north east) ++(-0.4,0) to[out=60, in=0] node[lbl, right] {ih} ($(ac.east)+(0,0.15)$);
+  \draw[loop] (za.south east) ++(-0.4,0) to[out=-60, in=0] node[lbl, right] {ih} ($(za.east)+(0,-0.15)$);
+  \draw[loop] (sa.south east) ++(-0.4,0) to[out=-60, in=0] node[lbl, right] {ih} ($(sa.east)+(0,-0.15)$);
+
+  \node[note, below=2mm of az] {computes directly,\\not needed later};
+  \node[note, below=6mm of za] {induction on $n$};
+  \node[note, below=6mm of sa] {induction on $n$};
+\end{tikzpicture}
+\end{document}

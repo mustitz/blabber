@@ -1,0 +1,69 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage[T2A]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ukrainian]{babel}
+\usepackage{lmodern}
+\usepackage{amssymb}
+\usetikzlibrary{positioning,arrows.meta,calc}
+
+\begin{document}
+\begin{tikzpicture}[
+    >={Stealth[length=2.2mm]},
+    st/.style={draw, thick, rounded corners=3pt, minimum width=24mm,
+               minimum height=6.5mm, fill=white},
+    base/.style={st, fill=green!15},
+    goal/.style={st, fill=orange!18, draw=orange!70!black},
+    side/.style={font=\small, text=gray!50!black, align=center},
+    hdr/.style={font=\bfseries},
+  ]
+  \def\dy{1.05}
+  \def\L{0}
+  \def\R{6.2}
+
+  % left column: induction
+  \foreach \i in {0,...,5} {
+    \ifnum\i=0
+      \node[base] (l\i) at (\L, \i*\dy) {$0 + \i = \i$};
+    \else
+      \node[st]   (l\i) at (\L, \i*\dy) {$0 + \i = \i$};
+    \fi
+  }
+  \foreach \i [evaluate=\i as \j using int(\i+1)] in {0,...,4}
+    \draw[->, thick] (l\i) -- (l\j);
+
+  % right column: recursion
+  \foreach \i in {0,...,5} {
+    \ifnum\i=0
+      \node[base] (r\i) at (\R, \i*\dy) {$0 + \i = \i$};
+    \else\ifnum\i=5
+      \node[goal] (r\i) at (\R, \i*\dy) {$0 + \i = \i$};
+    \else
+      \node[st]   (r\i) at (\R, \i*\dy) {$0 + \i = \i$};
+    \fi\fi
+  }
+  \foreach \i [evaluate=\i as \j using int(\i+1)] in {0,...,4}
+    \draw[->, thick] (r\j) -- (r\i);
+
+  % headers
+  \node[hdr] at (\L, 5*\dy+1.0) {Індукція};
+  \node[side] at (\L, 5*\dy+0.6) {на папері};
+  \node[hdr] at (\R, 5*\dy+1.0) {Рекурсія};
+  \node[side] at (\R, 5*\dy+0.6) {у доказі};
+
+  % side arrows
+  \draw[->, line width=1.2pt, gray!60]
+    ($(l0.west)+(-0.35,0)$) -- ($(l5.west)+(-0.35,0)$)
+    node[midway, left, side, text=gray!50!black] {крок\\$n \to n'$};
+  \draw[->, line width=1.2pt, gray!60]
+    ($(r5.east)+(0.35,0)$) -- ($(r0.east)+(0.35,0)$)
+    node[midway, right, side, text=gray!50!black] {рекурсивний\\виклик};
+
+  % annotations
+  \node[side, below=1mm of l0] {база: перевірили};
+  \node[side, below=1mm of r0] {обчислюється: $\mathfrak{refl}$};
+
+  % middle
+  \node[side] at ($(\L,2.5*\dy)!0.5!(\R,2.5*\dy)$)
+    {те саме,\\в інший бік};
+\end{tikzpicture}
+\end{document}

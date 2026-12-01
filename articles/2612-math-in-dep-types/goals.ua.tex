@@ -1,0 +1,65 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage[T2A]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ukrainian]{babel}
+\usepackage{lmodern}
+\usepackage{amssymb}
+\usetikzlibrary{positioning,arrows.meta,calc}
+
+\newcommand{\fnot}{\mathfrak{not}}
+\newcommand{\ftrue}{\mathfrak{true}}
+\newcommand{\ffalse}{\mathfrak{false}}
+\newcommand{\fBool}{\mathfrak{Bool}}
+
+\begin{document}
+\begin{tikzpicture}[
+    >={Stealth[length=2.2mm]},
+    goal/.style={draw, thick, rounded corners=3pt, fill=gray!8,
+                 align=left, inner sep=5pt},
+    done/.style={draw, thick, circle, fill=green!15, minimum size=8mm,
+                 font=\large},
+    tac/.style={font=\ttfamily\small, fill=white, inner sep=2pt, text=blue!60!black},
+    cs/.style={font=\ttfamily\scriptsize, text=gray!70!black},
+    calc/.style={font=\footnotesize, text=gray!60!black},
+  ]
+
+  \node[goal] (g0) at (0, 0)
+    {$\vdash \forall\, a,\ \fnot\,(\fnot\, a) = a$};
+
+  \node[goal] (g1) at (0, -2.1)
+    {$a : \fBool$\\[2pt]$\vdash \fnot\,(\fnot\, a) = a$};
+
+  \node[goal] (gt) at (-3.4, -4.6)
+    {$\vdash \fnot\,(\fnot\, \ftrue) = \ftrue$};
+  \node[goal] (gf) at ( 3.4, -4.6)
+    {$\vdash \fnot\,(\fnot\, \ffalse) = \ffalse$};
+
+  \node[cs, above=1pt of gt.north west, anchor=south west] {case $\ftrue$};
+  \node[cs, above=1pt of gf.north west, anchor=south west] {case $\ffalse$};
+
+  \node[done] (dt) at (-3.4, -6.9) {\checkmark};
+  \node[done] (df) at ( 3.4, -6.9) {\checkmark};
+
+  \draw[->, thick] (g0) -- node[tac] {intro a} (g1);
+  \draw[->, thick] (g1.south) -- (gt.north east);
+  \draw[->, thick] (g1.south) -- (gf.north west);
+  \node[tac] at ($(g1.south)+(0,-0.75)+(0,-0.5em)$) {cases a};
+
+  \draw[->, thick] (gt) -- node[tac, right=1mm] {rfl} (dt);
+  \draw[->, thick] (gf) -- node[tac, left=1mm] {rfl} (df);
+
+  \node[calc, left=3mm of $(gt.south)!0.5!(dt.north)$, anchor=east]
+    {$\fnot\,(\fnot\,\ftrue) \to \fnot\,\ffalse \to \ftrue$};
+  \node[calc, right=3mm of $(gf.south)!0.5!(df.north)$, anchor=west]
+    {$\fnot\,(\fnot\,\ffalse) \to \fnot\,\ftrue \to \ffalse$};
+
+  % tactic names in three languages
+  \node[anchor=north, font=\small, align=center] at (0, -8.0) {%
+    \begin{tabular}{l|l|l}
+      \textbf{Lean} & \textbf{Rocq} & \textbf{Agda} \\ \hline
+      \texttt{intro a} & \texttt{intro a} & аргумент \texttt{a} \\
+      \texttt{cases a} & \texttt{destruct a} & паттерн-матчинг \\
+      \texttt{rfl} & \texttt{reflexivity} & $\mathfrak{refl}$ \\
+    \end{tabular}};
+\end{tikzpicture}
+\end{document}

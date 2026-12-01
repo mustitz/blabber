@@ -1,0 +1,60 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amssymb}
+\usetikzlibrary{positioning,arrows.meta,calc,fit}
+
+\newcommand{\refl}{$\mathfrak{refl}$}
+
+\begin{document}
+\begin{tikzpicture}[
+    >={Stealth[length=2.2mm]},
+    cell/.style={draw, thick, minimum width=17mm, minimum height=13mm},
+    empty/.style={cell, fill=gray!12, draw=gray!60},
+    full/.style={cell, fill=green!12},
+    ty/.style={font=\ttfamily\scriptsize, text=gray!70!black},
+    hdr/.style={font=\ttfamily},
+  ]
+  \def\d{1.9}\def\e{1.5}
+
+  % column / row headers
+  \node[hdr] at (-1.1, 0.95) {x};
+  \node[hdr] at (-0.75, 1.35) {y};
+  \foreach \j in {0,...,3} \node[hdr] at (\j*\d, 1.35) {\j};
+  \node[hdr] at (4*\d, 1.35) {\dots};
+  \foreach \i in {0,...,3} \node[hdr] at (-1.1, -\i*\e) {\i};
+  \node[hdr] at (-1.1, -4*\e) {\vdots};
+
+  % cells
+  \foreach \i in {0,...,3} {
+    \foreach \j in {0,...,3} {
+      \ifnum\i=\j
+        \node[full] (c\i\j) at (\j*\d, -\i*\e) {};
+        \fill (c\i\j.center) ++(0,-0.08) circle (2pt);
+        \node[font=\small] at ($(c\i\j.center)+(0,-0.38)$) {\refl};
+      \else
+        \node[empty] (c\i\j) at (\j*\d, -\i*\e) {};
+      \fi
+      \node[ty] at ($(c\i\j.north)+(0,-0.22)$) {\i{} $\equiv$ \j};
+    }
+    \node at (4*\d, -\i*\e) {\dots};
+  }
+  \foreach \j in {0,...,3} \node at (\j*\d, -4*\e) {$\vdots$};
+  \node at (4*\d, -4*\e) {$\ddots$};
+
+  % highlighted row x = 1 (currying)
+  \node[draw=blue!70, very thick, rounded corners=4pt, inner sep=3pt,
+        fit=(c10) (c13)] (row) {};
+  \node[blue!70!black, font=\small, anchor=west, align=left]
+    at ($(row.east)+(1.5,0)$) {\texttt{1 $\equiv$\_ : $\mathbb{N}$ $\to$ Set}\\[1pt]
+                               \footnotesize a separate type for each y};
+
+  % legend
+  \node[full, minimum width=6mm, minimum height=5mm] (lf) at (0, -4.75*\e) {};
+  \node[anchor=west, font=\small] at ($(lf.east)+(0.15,0)$) {inhabited: the statement is true};
+  \node[empty, minimum width=6mm, minimum height=5mm] (le) at (0, -5.2*\e) {};
+  \node[anchor=west, font=\small] at ($(le.east)+(0.15,0)$) {empty type: the statement is false};
+\end{tikzpicture}
+\end{document}

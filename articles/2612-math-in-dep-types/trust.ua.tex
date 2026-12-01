@@ -1,0 +1,64 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage[T2A]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ukrainian]{babel}
+\usepackage{lmodern}
+\usepackage{amssymb}
+\usetikzlibrary{positioning,arrows.meta,calc}
+
+\begin{document}
+\begin{tikzpicture}[
+    >={Stealth[length=2.2mm]},
+    box/.style={draw, thick, rounded corners=3pt, align=center, inner sep=5pt,
+                fill=white},
+    lean/.style={box, fill=gray!8, minimum width=33mm},
+    core/.style={box, fill=blue!6, minimum width=40mm},
+    kern/.style={box, minimum width=24mm, minimum height=8mm},
+    ok/.style={draw, thick, circle, fill=green!15, minimum size=6.5mm,
+               inner sep=0pt},
+    note/.style={font=\scriptsize, text=gray!50!black, align=center},
+    zone/.style={font=\small\itshape, text=gray!50!black},
+  ]
+
+  % pipeline
+  \node[lean] (src) at (0, 0)
+    {Lean з тактиками\\[2pt]{\scriptsize\ttfamily simp, rw, induction, \dots}};
+  \node[note, below=1.5mm of src] {тут можна хитрувати};
+
+  \node[core] (core) at (5.4, 0)
+    {терми \texttt{core Lean}\\[2pt]
+     {\scriptsize без тактик, паттерн-матчингу, рекурсії}\\
+     {\scriptsize рекурсори + 3 аксіоми}};
+  \node[note, below=1.5mm of core] (bytes) {61\,570\,595\,788 байт};
+
+  \draw[->, thick] (src) -- (core);
+
+  % kernels
+  \node[kern] (k1) at (10.6,  1.6) {ядро Lean};
+  \node[kern] (k2) at (10.6,  0)    {\texttt{nanoda}};
+  \node[kern, fill=green!8] (k3) at (10.6, -1.6) {\texttt{con-leche}};
+  \foreach \k in {k1,k2,k3} {
+    \draw[->, thick] (core.east) -- (\k.west);
+    \node[ok, right=3mm of \k] {\checkmark};
+  }
+  \node[note, below=0.5mm of k2, xshift=5mm]
+    {той самий баг, що в Lean до 4.34};
+  \node[note, below=0.5mm of k3] {верифіковане};
+
+  % trust boundary
+  \draw[dashed, gray!70, thick] (2.55, 2.55) -- (2.55, -1.9);
+  \node[zone, anchor=east] at (2.35, 2.3) {зручно, але не довіряємо};
+  \node[zone, anchor=west] at (2.75, 2.3) {мало, голо, все видно};
+
+  % comparator
+  \node[box, fill=gray!8] (ml) at (0, -3.6)
+    {\texttt{mathlib}\\[1pt]{\scriptsize терм формулювання}};
+  \node[box, fill=blue!6] (pr) at (5.4, -3.6)
+    {з доказу\\[1pt]{\scriptsize терм того, що доведено}};
+  \draw[->, thick] (bytes.south) -- (pr.north);
+  \node[font=\Large] at ($(ml.east)!0.5!(pr.west)$) {$=$};
+  \node[note] at ($(ml.east)!0.5!(pr.west)+(0,0.55)$) {ідентичні\\до байта};
+  \node[font=\small\bfseries, anchor=west] at ($(pr.east)+(0.4,0)$) {компаратор};
+  \node[note, anchor=west] at ($(pr.east)+(0.4,-0.4)$) {ловить підміну твердження};
+\end{tikzpicture}
+\end{document}
