@@ -1,0 +1,68 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds}
+
+\begin{document}
+\begin{tikzpicture}[
+    >={Stealth[length=2.6mm]},
+    code/.style={draw, thick, rounded corners=3pt, fill=white,
+                 font=\ttfamily\small, align=left, inner sep=6pt},
+    worldlbl/.style={font=\bfseries, align=center},
+    path/.style={font=\footnotesize\ttfamily, text=gray!35!black},
+  ]
+
+  \node[code] (src)
+    {fn divide(x: u8, y: u8) -> u8\\
+     \ \ requires \{ 0 < y \}\\
+     \ \ ensures  \{ result $\equiv$ x / y \}};
+
+  \node[code, below=2.2cm of src] (asm)
+    {mov rax, rdi\\
+     xor rdx, rdx\\
+     div rsi};
+
+  \draw[->, thick] (src) -- node[font=\small, right=2pt]
+    {compiler} (asm);
+
+  \begin{scope}[on background layer]
+    \node[draw, thick, rounded corners=6pt, fill=gray!6,
+          fit=(src) (asm), inner sep=10pt] (rattlebox) {};
+  \end{scope}
+  \node[worldlbl] at (rattlebox.north) [above=2pt] {Rattle};
+  \node[path] at (rattlebox.south) [below=2pt] {rattle/library, examples};
+
+  \node[code, align=center, right=6.4cm of src] (lib)
+    {library\\[2pt] \footnotesize antt/lib, mathlib};
+
+  \node[code, align=left, below=0.9cm of lib] (model)
+    {\footnotesize x86 model: decoder, encoder,\\
+     \footnotesize memory ordering, interrupts,\\
+     \footnotesize virtualization --- in Lean and AnTT};
+
+  \node[code, align=center, below=0.9cm of model] (specs)
+    {specifications, contracts\\[2pt] \footnotesize logic/specs, triples, guarantees};
+
+  \begin{scope}[on background layer]
+    \node[draw, thick, rounded corners=6pt, fill=blue!5,
+          fit=(lib) (model) (specs), inner sep=12pt] (anttbox) {};
+  \end{scope}
+  \node[worldlbl] at (anttbox.north) [above=2pt] {AnTT};
+
+  \draw[->, thick] (src.east) -- node[font=\small, above, align=center]
+    {logic verification} (anttbox.west |- src);
+
+  \draw[->, thick, dashed] (asm.east) -- node[font=\small, above, align=center, pos=0.65]
+    {code verification\\ \footnotesize\ttfamily compiler/backend/refinement}
+    (anttbox.west |- asm);
+
+  \node[draw, thick, rounded corners=14pt, fill=green!10, font=\bfseries,
+        minimum width=2.6cm, minimum height=1.1cm, align=center]
+    (proof) at ($(anttbox.south)+(0,-2.3)$) {Proof};
+
+  \draw[->, thick] (anttbox.south) -- node[font=\small, right=2pt]
+    {AnTT kernel checks} (proof.north);
+
+\end{tikzpicture}
+\end{document}

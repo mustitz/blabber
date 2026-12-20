@@ -1,0 +1,56 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amssymb}
+\usetikzlibrary{positioning,arrows.meta,calc}
+
+\begin{document}
+\begin{tikzpicture}[
+    >={Stealth[length=2.6mm]},
+    world/.style={draw, thick, rounded corners=4pt, minimum width=5.2cm,
+                  minimum height=5.6cm, align=center},
+    matworld/.style={world, fill=gray!6},
+    idworld/.style={world, fill=blue!5},
+    title/.style={font=\bfseries},
+    sub/.style={font=\ttfamily, text=gray!40!black},
+    item/.style={font=\small},
+    bridge/.style={font=\ttfamily\small, fill=white, inner sep=2pt},
+    portal/.style={draw, thick},
+  ]
+
+  \node[matworld] (mat) at (-3.4, 0) {};
+  \node[idworld]  (idl) at ( 3.4, 0) {};
+
+  \node[title, above=2pt of mat.north] {Material world};
+  \node[sub, below=0pt of mat.north, yshift=-10pt] {Rattle};
+
+  \node[title, above=2pt of idl.north] {Platonic world};
+  \node[sub, below=0pt of idl.north, yshift=-10pt] {AnTT};
+
+  \node[item, align=left] at (mat.center) {%
+    executable code\\[4pt]
+    \texttt{fn push(\&mut self,}\\
+    \texttt{\ \ value: T)}\\[6pt]
+    structs, functions,\\
+    unsafe blocks
+  };
+
+  \node[item, align=left] at (idl.center) {%
+    math, definitions\\[4pt]
+    $\forall\,(i\ j : \mathbb{N})\ \to$\\
+    $i < j \to a \not\equiv b$\\[6pt]
+    types that depend\\
+    on values
+  };
+
+  \draw[portal] (0,0) ellipse (0.55cm and 1.9cm);
+  \draw[portal] (0,0) ellipse (0.3cm and 1.3cm);
+
+  \draw[->, thick] (mat.east) .. controls (-0.9,1.1) and (0.9,1.1) .. (idl.west)
+    node[bridge, midway, above, yshift=10pt] {requires};
+  \draw[->, thick] (idl.west) .. controls (0.9,-1.1) and (-0.9,-1.1) .. (mat.east)
+    node[bridge, midway, below, yshift=-10pt] {ensures};
+
+\end{tikzpicture}
+\end{document}
